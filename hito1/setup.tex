@@ -1,0 +1,45 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[spanish, es-tabla]{babel}	% Español, cambiar Cuadro por Tabla
+\usepackage[utf8]{inputenc}				% Caracteres especiales del español
+\usepackage{subcaption}
+\usepackage{geometry}	% Para cambiar el formato de la página
+
+\usepackage{anyfontsize}	% Tamaños especiales para las fuentes
+
+\usepackage{tocloft}	% Para cambiar el índice
+
+\usepackage{biblatex}	% Referencias
+
+\usepackage{url}	% Para citar páginas web
+
+\usepackage[hidelinks]{hyperref}	% Links
+
+\usepackage{graphicx}	% Control de figuras
+
+\usepackage{amsmath}
+\usepackage{physics}
+
+\usepackage{float}
+\usepackage{graphicx}
+
+\usepackage{siunitx}	% Unidades (+- incertidumbres, unidad solo en incertidumbre)
+
+\usepackage{cases}	% Enumerar cases separados
+
+\sisetup{output-decimal-marker = {,}}	% Coma decimal en vez de punto
+
+%\hypersetup{							% Color de los links
+%	colorlinks = true,			% Links de color en vez de encuadrados
+%	urlcolor = [rgb]{0,0,0.8},	% Color de links externos
+%	linkcolor = [rgb]{0.8,0,0},	% Color de links internos
+%}
+
+\renewcommand{\labelitemi}{$\bullet$}	% Círculos en vez de cuadrados en itemize
+
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}	% Rellenar con puntos incluso en las secciones en el índice
+
+% Agregar puntos después de las secciones en el índice
+\renewcommand{\cftsecaftersnum}{.}
+\renewcommand{\cftsubsecaftersnum}{.}
+\renewcommand{\cftsubsubsecaftersnum}{.}

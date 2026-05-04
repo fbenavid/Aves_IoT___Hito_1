@@ -1,0 +1,1135 @@
+\input{setup.tex}
+
+\begin{document}
+	
+\input{titlepage}
+
+\tableofcontents
+
+\clearpage
+
+\section{Pruebas Iniciales y Adquisición Preliminar de Audio}
+
+Inicialmente, se utilizó un equipo adquirido por la Facultad de Ingeniería para experimentar con la adquisición de audio típico en el local de despliegue del sistema y para hacer pruebas iniciales. El equipo, conocido como AudioMoth\footnote{\url{https://www.openacousticdevices.info/audiomoth}.}, es un dispositivo de bajo costo con un micrófono integrado que permite grabar sonido ambiental y almacenarlo en una tarjeta de memoria.
+
+La calidad de audio obtenida con el AudioMoth debería ser de clidad similar a la del sistema final que se pretende construir, ya que el último estaría basado en un micrófono de características similares a las del micrófono utilizado por el AudioMoth.
+
+\subsection{Pruebas de Alcance de Micrófono}
+
+Se realizó una prueba inicial para estimar el alcance del micrófono del AudioMoth para un clip de audio con cotorras presentes. La finalidad de este experimento fue estimar cómo varía el nivel de presión sonora capturado por el micrófono con la distancia, así como la calidad de la señal recibida.
+
+El experimento consistió en reproducir un clip de audio de referencia, desde una fuente emisora ubicada en una localidad fija, mientras que se realizó una captura de audio con el AudioMoth, moviendo el mismo en pasos de un metro. Para cada paso, se repitió el clip de referencia para que pueda ser grabado por el AudioMoth. A su vez, se registró, con una aplicación móvil, el nivel de presión sonora a lo largo del tiempo, para luego promediar el resultado obtenido en cada paso, y así obtener una estimación de la variación del nivel de presión sonora con la distancia.
+
+El experimento se llevó a cabo en un salón, y se registraron datos para pasos separados a \SI{1}{m} de distancia, entre \SI{0}{m} y \SI{15}{m}. La tabla~\ref{tab:spl_medio_experimento_alcance_mic} muestra el nivel de presión sonora promedio obtenido para cada distancia. Para algunos pasos, hubo un error de exportación en la aplicación utilizada para medir el nivel de presión sonora. Esos casos se marcan en la tabla.
+\begin{table}[htbp]
+    \centering
+    \caption{Nivel de presión sonora promedio para cada distancia. Los casos para los que no se pudo obtener un valor se marcan con ``–''.}
+    \label{tab:spl_medio_experimento_alcance_mic}
+    \begin{tabular}{c|c}
+        Distancia (\si{\m}) & Nivel de presión sonora (\si{dBA}) \\
+        \hline
+        0  & 67 \\
+        1  & 50 \\
+        2  & 49 \\
+        3  & 49 \\
+        4  & 47 \\
+        5  & -- \\
+        6  & 49 \\
+        7  & -- \\
+        8  & 47 \\
+        9  & 47 \\
+        10 & -- \\
+        11 & 47 \\
+        12 & 45 \\
+        13 & 44 \\
+        14 & 45 \\
+        15 & 46 \\
+    \end{tabular}
+\end{table}
+
+Como conclusión, se observó que la intensidad de sonido no presenta variaciones significativas a lo largo de los 15 metros medidos. Si bien existe una variación notable en el primer metro (\SI{13}{dbA}), no se observaron grandes cambios entre 1 y 15 metros de distancia (\SI{4}{dbA} en total).
+
+A los 15 metros de distancia, las características del sonido emitido seguían siendo claramente audibles, por lo que se concluye que el rango efectivo del micrófono podría ser incluso mayor a los 15 metros. Cabe señalar que el experimento se realizó en un salón silencioso, por lo que los resultados no son necesariamente extrapolables a condiciones de campo donde pueden estar presentes otros sonidos ambientales, como viento o maquinaria.
+
+\subsection{Visita INIA y Obtención de Dataset}
+
+Se planificó y realizó una visita a la \emph{Estación Experimental INIA Las Brujas}\footnote{\url{https://www.inia.uy/inia-en-el-territorio/inia-las-brujas}.}, en la que se recabó información sobre los campos típicos donde podría ser desplegado el sistema desarrollado en un futuro. Se recabó la siguiente información de interés:
+\begin{itemize}
+    \item Tamaño típico de campo entre 5 y 15 hectáreas
+    \item Distancia entre árboles del cultivo de 0.80 a 1.50 metros
+    \item Distancia entre filas de 2.50 a 4 metros
+    \item Distancia entre postes alrededor de 2 a 5 metros
+    \item En general, hay algún lugar cerrado que se puede utilizar para instalar equipo a una distancia menor o del orden de 100 metros de las plantaciones
+\end{itemize}
+Esta información es valiosa para el diseño del sistema. Las distancias entre árboles, filas y postes restringe las posibles ubicaciones para los nodos de la red de sensores. El tamaño del campo determina la cantidad de nodos en la red de sensores una vez determinada la distancia entre los mismos.
+
+Por otro lado, se colocó el AudioMoth para grabar clips de audio en las instalaciones del INIA por una semana, con la finalidad de obtener un conjunto de clips de audio para que puedan ser etiquetados y utilizados para entrenar los modelos de clasificación a diseñar. Se eligió la siguiente configuración para el AudioMoth:
+\begin{itemize}
+    \item Se graba de las 5:30 a las 18:30.
+    \item Por cada intervalo de 15 minutos, se graban solamente los primeros 5.
+    \begin{itemize}
+        \item Por ejemplo, se graba de 5:30 a 5:35, luego de 5:45 a 5:50, etc.
+    \end{itemize}    
+\end{itemize}
+Esta configuración resulta en 20 minutos de audio grabados por hora. En un día (13 horas), totalizaría 260 minutos (4.3 horas).
+
+Luego de retirar el dispositivo de las instalaciones, se procedió a realizar varias subdivisiones de los clips obtenidos en clips de duraciones constantes entre \num{3} y \num{5} segundos. De esta manera, se trabajó con clips de audio con duración apta para su utilización con los modelos diseñados. Una vez realizadas las subdivisiones, se procedió a etiquetar los clips de audio para posteriormente poder entrenar y validar los modelos diseñados.
+
+\section{Prototipo de Circuito de Adaptación}
+
+Se desarrolló un prototipo de un circuito de adaptación para un micrófono de electreto a disposición. La finalidad de este prototipo es poder acondicionar una señal analógica de audio proveniente del micrófono y adaptarla para que pueda ser muestreada de manera óptima por un ADC en un microcontrolador. Posteriormente, esto permitiría la adquisición de audio por parte del microcontrolador, para que sea almacenada y potencialmente procesada. Para la solución final, no se estaría utilizando un micrófono de electreto, sino que uno de tipo MEMS. De todas maneras, si el micrófono final a utilizar tiene una salida analógica, el circuito de adaptación podría ser adaptado para ser reutilizado.
+
+\subsection{Diseño del Circuito}
+
+El circuito puede descomponerse en dos bloques. El primero consiste del micrófono en sí mismo, junto a un sencillo circuito de polarización. Esto es necesario porque, internamente, la salida del micrófono consiste en un source común que debe ser polarizado para que funcione correctamente.
+
+Esta etapa del circuito es conectada a la siguiente mediante un capacitor de desacople, con la finalidad de eliminar la componente de continua a la salida del micrófono.
+
+La segunda etapa del circuito consiste de un pasabandas activo basado en una configuración no inversora. El amplificador operacional utilizado es un TL072 de Texas Instruments\footnote{\url{https://www.ti.com/product/TL072}.}.
+
+La figura~\ref{fig:pasabandas_spice} muestra un esquemático del circuito, en el que se ha reemplazado el micrófono por una fuente de tensión.
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{circuito_adaptacion_spice.png}
+    \caption{Segunda etapa del circuito, con una fuente de tensión sustituyendo el micrófono y su polarización.}
+    \label{fig:pasabandas_spice}
+\end{figure}
+
+El pasabandas se diseñó para poseer una frecuencia de corte inferior del orden de los hertz, mientras que la frecuencia de corte superior se ubicó en el orden de algunas decenas de kilohertz. Las señales de interés (sonidos emitidos por cotorras) se encuentran en el rango \SI{1}{\kHz} a \SI{10}{\kHz}. Con esto, el pasabandas se diseñó para que las mismas se mantengan mayoritariamente dentro de la banda pasante. La frecuencia de corte inferior se mantuvo bastante menor a la mínima frecuencia de interés dado que este es un circuito inicial y se quizo mantener el diseño suficientemente genérico. La frecuencia de corte superior se estableció para que el pasabandas también funcione como filtro antialiasing para permitir el muestreo de la señal de audio a la salida con una frecuencia de muestreo razonable.
+
+\subsubsection{Polarización del Micrófono}
+
+El circuito de polarización del micrófono consiste en una resistencia ($R_1$) conectada entre la salida del micrófono y una fuente de alimentación continua. El valor de la resistencia fue calculado a partir de las especificaciones del fabricante, para mantener una corriente de drain similar a la de la configuración recomendada. Así, se determinó
+\begin{equation*}
+    R_1 = \SI{5.1}{\kohm}.
+\end{equation*}
+
+\subsubsection{Resistencia de Salida de la Primera Etapa}
+
+Para lo que sigue, es de utilidad conocer la resistencia de salida de esta primera etapa. Dado que $R_1$ está conectada al drain de un FET, dicha resistencia de salida se puede obtener como
+\begin{equation}
+    R_{o1} = R_1 = \SI{5.1}{\kohm}.
+    \label{eq:r_salida_mic}
+\end{equation}
+
+\subsubsection{Polarización de la Configuración No Inversora}
+
+Dado que la fuente de alimentación del hardware final potencialmente provendrá de un microcontrolador, se decidió alimentar el amplificador operacional solamente con una fuente de alimentación positiva referida a tierra. Esto causa que sea necesario establecer una tensión continua a la entrada del operacional para que la componente de señal pueda ser amplificada sin causar saturación.
+
+Las resistencias $R_1$ y $R_2$ forman un divisor de tensión que establece esta tensión. La mismas fueron elegidas para dividir el valor de la fuente de alimentación entre dos, y mantener la resistencia de entrada de la configuración mucho menor a la resistencia de salida del micrófono, con la finalidad de minimizar la atenuación a la señal proveniente del micrófono.
+
+Para que la tensión de polarización sea la mitad de la de alimentación, se debe cumplir
+\begin{equation*}
+    R_2 = R_3.
+\end{equation*}
+Con esto, la resistencia de entrada de esta etapa viene dada por
+\begin{equation}
+    R_{i2} = \frac{R_2 + R_3}{2} = \frac{R_2}{2} = \frac{R_3}{2},
+    \label{eq:r_entrada_pasabandas}
+\end{equation}
+Se debe cumplir $R_{i2} \ll R_{o1}$. De aquí, y de la ecuación~\ref{eq:r_salida_mic}, hay que satisfacer
+\begin{equation}
+    R_2 = R_3 \gg 2 R_1 = \SI{10.2}{\kohm}.
+    \label{eq:r_polarizacion_pasabandas}
+\end{equation}
+Así, se tomó
+\begin{equation*}
+    R_2 = R_3 = \SI{1}{\Mohm}.
+\end{equation*}
+
+\subsubsection{Capacitor de Desacople}
+
+El capacitor de desacople, $C_1$, forma un pasaaltos con la resistencia de entrada de la segunda etapa, $R_{i2}$. Este pasaaltos, de hecho, aporta en la atenuación de frecuencias menores a las de interés. Así, se buscó establecer su frecuencia de corte en el orden de algunos hertz. Tomando
+\begin{equation*}
+    C_1 = \SI{220}{\nF},
+\end{equation*}
+y usando el valor para $R_{i2}$ obtenido en las ecuaciones \ref{eq:r_entrada_pasabandas} y \ref{eq:r_polarizacion_pasabandas}, la frecuencia de corte del pasaaltos viene dada por
+\begin{equation*}
+    f_{C_1} = \frac{1}{2\pi R_{i2} C_1} = \frac{1}{2\pi \frac{R_3}{2} C_1} \simeq \SI{1.45}{\Hz}.
+\end{equation*}
+
+\subsubsection{Ganancia en Banda Pasante}
+
+Se buscó dieseñar el amplificador para tener una ganancia en banda pasante de \SI{11}{\V/\V}. La finalidad es amplificar la señal del micrófono para que la misma se mantenga mayoritariamente dentro del rango del ADC, con el fin de minimizar el impacto del error de cuantización sobre la señal. Además, la ganancia se fija a un valor relativamente para que el producto ganancia por ancho de banda del amplificador operacional no limite el ancho de banda del circuito, como se verá más adelante.
+
+En banda pasante, $C_2$ actúa como cortocircuito y $C_3$ como circuito abierto, resultando el circuito en una configuración no inversora clásica. Así, la ganancia viene dada por
+\begin{equation*}
+    G = 1 + \frac{R_5}{R_4}.
+\end{equation*}
+Imponiendo
+\begin{equation*}
+    R_4 = \SI{10}{\kohm}, \qquad R_5 = \SI{100}{\kohm},
+\end{equation*}
+Se obtiene
+\begin{equation*}
+    G = \SI{11.0}{\V/\V}.
+\end{equation*}
+
+\subsubsection{Frecuencia de Corte Inferior}
+
+Para frecuencias próximas a la frecuencia de corte inferior, $C_3$ se comporta como un circuito abierto. Se tiene, entonces, un circuito single-time-constant (STC) formado por $C_2$ y la resistencia vista por el mismo, que vale $R_{C_2} = R_4$. Imponiendo
+\begin{equation*}
+    C_2 = \SI{2.2}{\uF},
+\end{equation*}
+la frecuencia de corte inferior viene dada por
+\begin{equation*}
+    f_L = \frac{1}{2\pi R_{C_2} C_2} = \frac{1}{2\pi R_4 C_2} \simeq \SI{7.23}{\Hz}.
+\end{equation*}
+
+\subsubsection{Frecuencia de Corte Superior}
+
+Para frecuencias próximas a la frecuencia de corte superior, $C_2$ se comporta como un cortocircuito. Nuevamente, tenemos un circuito STC formado por $C_3$ y su resistencia vista, $R_{C_3} = R_5$. Imponiendo
+\begin{equation*}
+    C_3 = \SI{47}{\pF},
+\end{equation*}
+la frecuencia de corte superior viene dada por
+\begin{equation*}
+    f_H = \frac{1}{2\pi R_{C_3} C_3} = \frac{1}{2\pi R_5 C_3} \simeq \SI{33.9}{\kHz}.
+\end{equation*}
+
+\subsubsection{Efecto del Producto Ganancia por Ancho de Banda}
+
+De la hoja de datos del TL072, su ganancia en lazo abierto mínima y su frecuencia de ganancia unitaria valen
+\begin{equation*}
+    A_0^{\mathrm{min}} = \SI{115}{\dB} \simeq \SI{5.62e5}{\V/\V}, \qquad f_T = \SI{5.25}{\MHz}.
+\end{equation*}
+
+Para la configuración no inversora, dado que $G \ll A_0$, se cumple la relación de ganancia por ancho de banda, y
+\begin{equation*}
+    f_{GBW} = \frac{f_T}{G} \simeq \SI{477}{\kHz}.
+\end{equation*}
+
+\subsection{Simulación del Pasabandas Propuesto}
+
+En la figura~\ref{fig:sim_ac_circuito_adaptacion} se observa la respuesta en frecuencia del circuito simulado.
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{sim_ac_circuito_adaptacion.png}
+    \caption{Respuesta en frecuencia simulada del pasabandas diseñado.}
+    \label{fig:sim_ac_circuito_adaptacion}
+\end{figure}
+La ganancia en banda pasante, frecuencia de corte inferior y frecuencia de corte superior medidas son
+\begin{equation*}
+    G = \SI{20.8}{\dB} \simeq \SI{11.0}{\V/\V}, \qquad f_L = \SI{7.48}{\Hz}, \qquad f_H = \SI{30.0}{\kHz}.
+\end{equation*}
+Los valores obtenidos son muy próximos a los calculados teóricamente. También observa que el producto ganancia por ancho de banda del amplificador operacional empieza a tomar efecto a frecuencias superiores a las de la frecuencia de corte superior, como esperado.
+
+Por otro lado, en la figura~\ref{fig:sim_tran_circuito_adaptacion} se muestra la respuesta del pasabandas frente una señal sinusoidal con una amplitud de \SI{50}{\mV} y una frecuencia de \SI{1}{\kHz}. La amplitud fue elegida para ser representativa de una salida del micrófono a un nivel de presión sonora normal, mientras que la frecuencia elegida se encuentra dentro de la banda pasante del pasabandas diseñado. Se observa que el punto de operación en continua tanto a la salida como a la entrada es la mitad de la fuente de alimentación, como esperado. A su vez, se puede comprobar una vez más que la ganancia es muy similar a la calculada teóricamente.
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{sim_tran_circuito_adaptacion.png}
+    \caption{Simulación de comportamiento en el tiempo simulada del pasabandas diseñado. La señal $V(\mathrm{in})$ es la tensión en la entrada no inversora del amplificador operacional, mientras de la señal $V(\mathrm{out})$ es la tensión a la salida.}
+    \label{fig:sim_tran_circuito_adaptacion}
+\end{figure}
+
+\newpage
+\section{Red de Sensores}
+
+\subsection{El Problema Acústico}
+
+Para poder dimensionar las características de la red, en pro de diseñar su arquitectura y la tecnología inalámbrica a utilizar, se deben sentar las hipótesis de trabajo y analizar la naturaleza del problema y sus exigencias. 
+
+\subsubsection{Hipótesis}
+
+\begin{enumerate}
+  \item La fuente sonora es puntual, y en principio única (dentro de un intervalo de tiempo).
+  \item La fuente sonora ocurre dentro de la red.
+  \item La función de probabilidad de evento es uniforme en el área cubierta.
+  \item La fuente sonora emite de manera omnidireccional. 
+  \item La fuente sonora emite entre [55,85] dB a un metro de la misma (a ajustar con pruebas). Esto implica que se diseñará tal que si emite un sonido por debajo del valor mínimo no se considera; pero un evento superior al máximo “nominal”, aunque improbable, puede ocurrir y la red reacciona acertadamente, pero tiende a la saturación.
+  \item Como no la conocemos, a priori asumimos una distribución de probabilidad uniforme de intensidad de sonido en [55,85] dB.
+  \item El campo objetivo es de 5 hectáreas (se visitó una la parcela del INIA como ejemplo que era 1 ha. aprox.) - 225mx225m
+\end{enumerate}
+
+Como primeras observaciones para el diseño de la red, la distribución de nodos parece que debe ser homogénea, y es evidente que se debe buscar que un evento positivo sea acusado por la menor cantidad de nodos posibles, en pro de minimizar el consumo y que la comunicación no desborde. Para esto las variables en juego son las espaciales para cada nodo (x,y) y un posible umbral de detección para los nodos.
+
+\subsubsection{Modelo}
+
+La \textbf{intensidad del sonido} decae con el cuadrado de la distancia: 
+$$I(r) = \dfrac{P}{4 \pi r^2}$$
+
+Siendo \textit{P} la potencia acústica radiada. El \textbf{nivel SPL en decibeles} se define como:
+
+$$L(r) = 10 \log_{10}\!\left(\frac{I(r)}{I_{\text{ref}}}\right)$$
+
+donde $I_{ref}=10^{-12}W/m^2$ (referencia estándar para SPL en aire).
+
+Entonces, la relación queda:
+
+$$L(r) = L(r_{0}) - 20 \log_{10}\!\left(\frac{r}{r_{0}}\right)$$
+
+Donde $r_0$ es la distancia de referencia (tomamos 1m).
+
+Notar que cada vez que se duplica la distancia, la intensidad baja 6 dB. Lo que se aprecia en la siguiente gráfica (Figura \ref{grafica1}) . Además, a priori consideramos toda posible atenuación, producto de las condiciones ambientales o de los cuerpos que interfieren, como uniforme, sin incorporarla al modelo.
+
+El problema radica en que a pocos metros de la fuente la intensidad del sonido decae muy rápido, lo que nos impide establecer un umbral de evento en decibeles muy alto, si no se corre el riesgo de que los nodos más cercanos no escuchen el valor mínimo del rango de interés. Mientras que la caída muy lenta para distancias mayores nos reclama un umbral exigente (elevado), para que los nodos más lejanos no lo detecten.
+
+Otra manera de verlo, es que la no linealidad del comportamiento, hace que (por ejemplo) mientras la emisión de 60 dB alcanza los 30 dB a aprox. 25 metros, la emisión de 80 dB los alcanza a más de 200 metros. 
+
+Esto establece un equilibrio entre la densidad de la red (distancia entre nodos) y el umbral a partir del cual un nodo considera un evento positivo, de tal manera que abarque el rango propuesto ([55, 85] dB) y la cantidad de nodos que acusen un evento sea la mínima.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.75\linewidth]{grafica1.png}
+    \caption{}
+    \label{grafica1}
+\end{figure}
+
+\subsubsection{Distribución de nodos}
+
+La manera más intuitiva de distribuir los nodos uniformemente en el espacio es en una grilla, formando cuadrados (Figura \ref{nodos1}).
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.65\linewidth]{nodos1.png}
+    \caption{}
+    \label{nodos1}
+\end{figure}
+
+En tal caso, la situación ideal ante una fuente sonora sería la de la Fugura \ref{nodos 2}, donde solo detectan la fuente sonora el(los) nodo(s) más cercano(s). El caso límite (o sea la máxima distancia a la que un nodo debe poder detectar la fuente sonora) ocurre cuando está equidistante de todos los nodos $(\sqrt{2}d)$. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{nodos2.png}
+    \caption{Distribución cuadrada}
+    \label{nodos 2}
+\end{figure}
+
+Además de simplificar la geometría del problema para establecer el par distancia entre nodos - umbral, la equidistancia entre todos los nodos simplifica mucho la colocación de los nodos en el campo, y la triangulación necesaria para estimar la posición de la fuente “ponderando” las intensidades captadas. En estas condiciones, la otra opción sencilla, y que parece más óptima pues el caso ideal supone la activación de tres nodos en vez de cuatro, es una \textbf{distribución triangular} (Figura \ref{nodos3}). La distancia mínima que debe captar es $(\sqrt{3}/3)d$  (dist. centro-vértice).
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.45\linewidth]{nodos3.png}
+    \caption{Distribución triangular}
+    \label{nodos3}
+\end{figure}
+
+\subsubsection{Distancia - umbral}
+
+Para dimensionar el problema del rango de intensidad tan amplio, y por referenciar tan solo un ejemplo, se grafica los nodos activos (en rojo) para un distanciamiento entre nodos de 50 metros y un umbral apenas por debajo del escenario límite, que es el evento sucediendo en el centro del triángulo de nodos (a partir de ahora: posición límite) y con una emisión de intensidad mínima (55 dB), de tal manera que solo lo detectan los 3 nodos equidistantes (imagen superior izquierda). Esto implica un umbral de 25 dB, para el cual con una emisión de 85 dB (imagen inferior derecha) se activarían más de 1200 nodos a la redonda. 
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=1.05\linewidth]{nodos4.png}
+    \caption{}
+    \label{nodos4}
+\end{figure}
+
+Se plantea hallar el óptimo a partir de la ecuación de propagación de la intensidad del sonido, en términos de minimizar la cantidad de nodos activos, haciendo variar el par \textit{distancia entre nodos - umbral}, e imponiendo la condición para el umbral mencionada, i.e: que a la mínima intensidad “apenas” lo detecten los tres nodos en la posición límite. 
+
+La realidad es que en el modelo actual no hay nada que contrapese la disminución de la cantidad de nodos que se activan al aumentar la distancia entre los mismos; por lo cual, se podrían separar los nodos hasta que la intensidad de la onda en el primer círculo de nodos sea cero. En particular esto ocurre cuando:
+
+$$L(r) = L(ro) - 20.logr = 55 dB - 20.log(r) =0$$
+$$r =10^{55/20}=562 m$$
+
+Por varias razones resulta evidente que no se separarán los nodos más de 500 metros, pues existen otras limitantes que agregar al modelo. 
+
+\subsubsection{Limitaciones}
+
+En primer lugar, es razonable pretender que el umbral no esté por debajo de un cierto \textit{offset} natural en el \textbf{ruido de ambiente}, que ronda los 30 dB. Esto limita la distancia entre nodos.
+
+Además, la \textbf{velocidad del sonido} es de 343 m/s, por lo que se entiende pertinente evitar que dos nodos estén procesando un mismo evento acústico con más de un segundo de desfasaje de base, a lo que se suman los tiempos de procesamiento y transmisión. Esto implica que a más de 340 metros ningún nodo detecte una emisión en el máximo del rango.
+
+Sumado al problema de la velocidad de la onda, el medio ofrece un \textbf{coeficiente de atenuación} no considerado en el modelo ideal de propagación del sonido. Esta atenuación depende de muchos factores ambientales, como temperatura, presión atmosférica, humedad, etc. Además, la atenuación no afecta a todas las frecuencias por igual, si no que afecta más a las frecuencias altas. Esto podría generar una distorsión de la señal, por lo que dos nodos a una distancia importante y procesando una misma señal, podrían tener dificultades para identificarla como la misma. 
+
+El estándar \textbf{ISO 9613} establece el coeficiente de atenuación por banda de frecuencia y condiciones ambientales. Si consideramos que la banda de energía más fuerte en el espectro de la cotorra es \textbf{entre 1 kHz y 5 kHz}, según las tablas ISO, para una temperatura ambiente de 20ºC y una humedad relativa del 70\% (común en el área metropolitana uruguaya), la atenuación ronda los \textbf{3 dB en 100 metros}. Creemos que en tal caso está en el límite de lo aceptable para no tenerla en cuenta, suponiendo un error de algún decibel en el micrófono. Notar que el coeficiente de atenuación es lineal con la distancia, y para más de 300 metros está cerca de los 10 dB (bastante alto).
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.8\linewidth]{iso.png}
+    \caption{ISO 9613}
+    \label{iso}
+\end{figure}
+
+En caso de sí considerar el factor de atenuación, tal vez habría que realizar una comparación en bandas de frecuencia para estimar la posición del evento. Y muy probablemente un estudio de impacto de la variación de las condiciones ambientales. En el peor escenario, corregir con sensor de temperatura y humedad.
+
+A este factor, se le agrega una atenuación producto del entorno, o sea \textbf{los obstáculos} que se le presentan a la onda. En este caso, se estima que los propios árboles de los cultivos jugaran un rol fundamental en disminuir la propagación del sonido. Si bien a priori puede parecer un problema, que hace más difícil de estimar la propagación y nos aleja del modelo teórico, este factor puede ser el causante de que un evento no active tantos nodos producto del comportamiento comentado. De todas formas, este factor debe estudiarse realizando pruebas en el campo objetivo. 
+
+Finalmente, considerando \textbf{las dimensiones de la red}, en nuestro escenario de un área de 225x225 metros, no tiene sentido que una emisión del máximo de la intensidad esperada active toda la red, pues saturaría el sistema. 
+
+Por tanto, considerando todos los factores, creemos oportuno procurar que \textbf{una misma fuente sonora no active nodos a más allá de 100 metros aprox.}, en cuyo caso se enciende igualmente gran parte de la red para el valor máximo esperado de intensidad. 
+
+\subsubsection{Conclusiones}
+
+Por un lado, se entiende que el modelo ideal puede implicar un gran problema, si por ejemplo, se propone que ningún evento dentro del rango esperado active ningún nodo más allá de los 100 metros. Esto fija un umbral considerablemente alto (45 dB para un rango de [55,85] dB), pero implica una disminución de la cercanía de los nodos, ya que con dicho umbral debe captarse cualquier evento emitido al mínimo valor del rango (resultando en 5 metros de separación). En dicho escenario, para cubrir todo el espacio se necesitan 2340 nodos, lo cual es inviable. 
+
+Por tanto, se observa que el mayor problema para el ajuste del par \textit{distancia entre nodos - umbral} es la amplitud del rango en decibeles considerado. Con un estudio de campo más preciso, habrá que ajustarlo y acotarlo tanto como sea posible.
+
+Se entiende que es razonable pretender distanciar los nodos entre 15 y 20 metros, en cuyo caso la red contiene poco más de 140 nodos. Al margen del problema del rango, se utililzará a favor la atenuación comentada producto del medio, de ser necesario incluso se utlizará unicamente la banda de frecuencias mayor (7,5-8 kHz) para el umbral. En tal caso, en 100 metros la atenuación es de 7 dB solo considerando las condiciones de humedad, temperatura, etc., lo que plantea un panorama mucho más alentador. 
+
+Si a esto se suma la atenuación producto de los cuerpos en el medio, que se presupone aún mayor, hay grandes esperanzas de alcanzar razonablemente el objetivo de distanciar entre 15 y 20 metros los nodos, manteniendo un umbral bajo para que se capte el mínimo valor de emisión esperado, y que esto no implique un desborde las capacidades de la red encendiendo nodos más allá de 100 metros a la redonda. 
+
+\subsection{Tecnología de comunicación inalámbrica}
+
+A partir de estas observaciones, se entiende que un escenario que debe poder ser manejable por el sistema de comunicación, es que dado un evento acústico se activen cerca de 20 nodos. En el Anexo se adjunta un cuadro comparativo de algunas características esenciales de las tecnologías de comunicación inalámbricas incialmente consideradas para la red. Las restricciones principales son el rango, la capacidad de transmisión de datos, la escalabilidad y el consumo. Si bien aún no se ha llegado a una decisión final, se descartó Bluetooth Mesh por sus problemas de rango y escalabilidad.
+
+No obsetante, una observación pertinente, es que ninguna de las teconologías satisface plenamente nuestros requerimientos. Por esto, una de las consluiones más importantes en el \textit{pipeline} originalmente proyectado, es que no será viable transmitir audio a través de la red. Por lo tanto, cada nodo debe ser capaz de correr el algoritmo de clasificación para detectar la presencia de cotorras, y en caso afirmativo subir una bandera con un indicador de la intensidad de la señal recibida. De esta forma, el nodo central maneja la información producida por el evento acústico en la red para tomar una decisión.
+
+Aún disminuyendo enormemente la cantidad de datos a transmitir, al correr el modelo en cada nodo, la transmisión simultanea de unos pocos bytes por parte de varios nodos al mismo tiempo sigue siendo un desafío para estas tecnologías.
+
+\newpage
+% ###################### LO NUEVO ######################################################
+
+\section{Modelo de clasificación}
+
+\subsection{Introducción}
+El desarrollo de un modelo de clasificación es uno de los principales factores que condicionan el éxito del proyecto, ya que de su desempeño depende la capacidad del sistema para detectar de manera confiable la presencia de cotorras en entornos agrícolas. El problema puede enmarcarse dentro de la clasificación binaria de eventos acústicos, donde el objetivo es distinguir entre grabaciones que contienen vocalizaciones de cotorras y aquellas que corresponden a otras aves, ruidos ambientales o actividad humana. Este tipo de problemas es habitual en el campo del machine learning aplicado a bioacústica, pero presenta particularidades que lo vuelven especialmente desafiante en el contexto local.
+
+La dificultad del problema radica en varios factores. En primer lugar, el entorno de captura de datos es altamente ruidoso y variable: el viento, la lluvia, la maquinaria agrícola o incluso la superposición de cantos de diferentes especies pueden confundir al modelo. En segundo lugar, las vocalizaciones de la cotorra presentan una alta complejidad acústica, con variaciones entre individuos y entre tipos de llamados, lo que requiere que el clasificador generalice adecuadamente sin caer en sobreajuste. Finalmente, el modelo debe ser eficiente en términos computacionales, ya que está pensado para ejecutarse en hardware de recursos limitados, embebido dentro de una red de sensores en campo. El desafío, por tanto, no se limita a alcanzar altos niveles de exactitud, sino a hacerlo bajo restricciones de robustez y eficiencia.
+
+Existen antecedentes relevantes que enmarcan este problema. En el informe de pasantía de investigación sobre detección acústica de cotorras se relevaron distintas técnicas de procesamiento de audio y enfoques de modelado. Allí se constató que, aunque los métodos clásicos (como coeficientes cepstrales, árboles de decisión o random forests) ofrecen resultados promisorios, la tendencia actual se inclina hacia la representación espectral mediante espectrogramas y el uso de redes convolutionales profundas, aprovechando su éxito en el procesamiento de imágenes. Investigaciones previas, así como proyectos de referencia como BirdNET, muestran la viabilidad de aplicar CNNs entrenadas con espectrogramas para identificar especies de aves a partir de breves fragmentos de audio. Sin embargo, el pasaje de estos enfoques a un sistema operativo en campo requiere adaptaciones que contemplen el balance entre precisión y costo computacional.
+
+En este contexto, el capítulo se centra en describir el proceso de diseño, entrenamiento y evaluación de distintos modelos de clasificación, atendiendo a las restricciones planteadas y a los objetivos del proyecto. Se abordará desde la preparación del conjunto de datos hasta la selección de arquitecturas y el análisis comparativo de resultados. De esta forma, se busca no solo justificar la elección del modelo final, sino también mostrar cómo las decisiones técnicas en cada etapa responden a las necesidades del sistema global de detección y disuasión de aves.
+
+\subsection{Ambiente de desarrollo}
+
+\subsubsection{Arquitectura del Sistema}
+El proyecto de clasificación de audios de cotorras se desarrolló utilizando un stack tecnológico moderno y escalable, diseñado para facilitar tanto el desarrollo como el despliegue del modelo de machine learning. La arquitectura del sistema se basa en Python como lenguaje principal, aprovechando las capacidades de procesamiento de audio y deep learning disponibles en el ecosistema científico de Python.
+
+\subsubsection{Stack Tecnológico}
+\begin{itemize}
+    \item Python 3.8+: Lenguaje principal del proyecto, seleccionado por su robusto ecosistema de librerías para machine learning y procesamiento de señales
+    \item Entorno Virtual: Se utilizó entornos virtuales (venv) para el aislamiento de dependencias, manteniendo la reproducibilidad del ambiente de desarrollo
+\end{itemize}
+
+\subsubsection{Herramientas de Desarrollo}
+
+
+\begin{itemize}
+    \item Control de Versiones:
+    \begin{itemize}
+        \item Git: Sistema de control de versiones distribuido
+        \item Git LFS: Extensión para el manejo de archivos grandes (audios)
+        \item Hugging Face Hub: Plataforma para el alojamiento y versionado del dataset y modelos
+    \end{itemize}
+    \item Desarrollo Interactivo:
+    \begin{itemize}
+        \item Jupyter Notebooks: Utilizados para la experimentación iterativa y el análisis exploratorio de datos
+        \item Streamlit: Interfaz web para la clasificación manual de audios, facilitando el proceso de etiquetado
+    \end{itemize}
+    \item Gestión de Datos:
+    \begin{itemize}
+        \item Git LFS: Configurado para archivos de audio grandes (`.flac`, `.mp3`, `.wav`)
+        \item Estructura de directorios: Organización clara entre datos crudos, procesados y clips segmentados
+    \end{itemize}
+\end{itemize}
+
+
+\subsubsection{Alojamiento y Distribución}
+\begin{itemize}
+    \item Hugging Face Hub:
+El proyecto está alojado en Hugging Face Hub, aprovechando las siguientes ventajas:
+    \begin{itemize}
+        \item Versionado de datasets: Control de versiones automático para el dataset de audios
+        \item Acceso programático: Integración directa con la librería `datasets` de Hugging Face
+        \item Colaboración: Facilita la colaboración entre múltiples investigadores
+        \item Reproducibilidad: Garantiza el acceso a versiones específicas del dataset
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Consideraciones de Rendimiento}
+\begin{itemize}
+    \item Optimizaciones para Mac M1/M2: El proyecto incluye optimizaciones específicas para procesadores Apple Silicon.
+    \begin{itemize}
+        \item Uso de `tf.keras.optimizers.legacy.Adam` para evitar problemas de rendimiento
+        \item Configuración de TensorFlow optimizada para arquitecturas ARM64
+    \end{itemize}
+    \item Gestión de Memoria
+    \begin{itemize}
+        \item Procesamiento por lotes (batch processing) para manejar grandes volúmenes de audio
+        \item Normalización global de características para optimizar el entrenamiento
+        \item Uso de `np.save()` para persistir características procesadas
+    \end{itemize}
+\end{itemize}
+
+
+
+
+\subsubsection{Flujo de Trabajo de Desarrollo}
+\begin{enumerate}
+    \item Recolección de datos: Audios crudos almacenados en data/crudo/
+    \item Preprocesamiento: Segmentación y extracción de características usando scripts en src/preprocessing/
+    \item Clasificación manual: Interfaz Streamlit para etiquetado
+    \item Entrenamiento: Desarrollo iterativo en Jupyter Notebooks
+    \item Validación: Evaluación de modelos y métricas de rendimiento
+    \item Despliegue: Modelos finales guardados y versionados en Hugging Face
+\end{enumerate}
+
+Este ambiente de desarrollo proporciona una base sólida y escalable para el proyecto de clasificación de audios de cotorras, facilitando tanto el desarrollo como la colaboración y la reproducibilidad de los resultados.
+
+\subsection{Metodología de entrenamiento}
+
+\subsubsection{Preprocesamiento}
+El éxito de un modelo de clasificación depende fundamentalmente de la calidad y la representatividad de los datos con los que se entrena. El proceso de transformar las grabaciones de campo en un conjunto de datos estructurado, y optimizado para el aprendizaje automático es una etapa vital del proceso.
+
+
+\begin{itemize}
+    \item Recolección de datos:
+    
+    La base de nuestro análisis es un conjunto de datos acústicos capturados en un entorno real, que intenta reflejar parcialmente las condiciones operativas futuras del sistema.
+    
+    Las muestras de audio se recolectaron en instalaciones del Instituto Nacional de Investigación Agropecuaria (INIA). Se instaló un micrófono AudioMoth en una ubicación cercana a nidos de cotorras, para poder capturar la mayor cantidad de sus cantos. El dispositivo permaneció grabando de manera intermitente durante una semana. Con periodos de 5 minutos cada 10 minutos. Es decir que grabo la tercera parte del tiempo.
+    
+    En esta prueba de campo, recolectamos tanto vocalizaciones de cotorras, como sonidos de otras especies de aves, perros, y también sonido de viento, lluvia, y actividad humana.
+    
+    Como resultado obtuvimos 305 clips de 5 minutos cada uno, que sirvió como materia prima para las siguientes etapas de preprocesamiento y segmentación del dataset.
+
+    \item Muestreo y Recorte de clips:
+    
+    Se implementó un algoritmo automatizado para detectar eventos sonoros relevantes y extraerlos en forma de clips cortos.
+    
+    El algoritmo sigue un proceso lógico para aislar los sonidos mas significativos:
+    \begin{itemize}
+        \item Filtrado pasa-banda: Cada archivo de audio se somete primero a un filtro digital. Las vocalizaciones de las cotorras indican que su energía acústica se concentra principalmente en el rango de frecuencias de 2kHz a 8kHz. Por lo tanto, se aplica un filtro pasa-banda en este rango para atenuar el ruido de baja frecuencia (como el viento) y de muy alta frecuencia, enfocando el análisis en la banda más informativa.
+        \item Detección de eventos acústicos: El sistema identifica segmentos de audio que superan un umbral de energía. Esto se logra calculando la energía RMS (Root Mean Square) en pequeñas ventanas de tiempo. Aquellos segmentos cuya energía, convertida a decibelios (dB), supera un umbral predefinido, se marcan como "eventos". Este método es una forma eficaz de Detección de Actividad de Voz (VAD, por sus siglas en inglés) que aísla momentos de actividad acústica del silencio de fondo.
+        \item Fusión de Eventos: A menudo, una única vocalización puede ser detectada como múltiples eventos cortos si contiene pausas muy breves. Para evitar una segmentación excesiva, los eventos que están separados por un intervalo de tiempo inferior a un merge\_gap (ej. 500 ms) se fusionan en un único evento más largo.
+        \item Extracción Centrada de Clips: El paso crucial es la generación de los clips. En lugar de simplemente recortar el inicio y el fin del evento detectado, el algoritmo calcula el punto central del evento y extrae un clip de duración fija (ej. 1, 3 o 5 segundos) alrededor de ese centro. Esta técnica asegura que la parte más energética del sonido, que probablemente contiene la mayor cantidad de información, quede centrada en el clip. Además, se implementó una lógica para evitar la generación de clips altamente superpuestos a partir de un mismo evento largo, garantizando una mayor diversidad en el dataset. Si bien esta técnica es altamente eficaz para generar un conjunto de datos limpio introduce un sesgo de posicionamiento temporal que podría comprometer el rendimiento del sistema en un entorno de operación real.
+    \end{itemize}
+    
+    \item Etiquetado:
+    
+    Para el etiquetado de los clips, luego de recortados, lo hicimos de manera manual, clasificando la presencia o no presencia de cotorras en esos clips y distinguiendo con cierta granularidad entre cotorras, otras aves, y otros ruidos. Para ello implementamos una pequeña interfaz que nos ayudo a agilizar la tarea.
+
+    \item Criterio de duración de clips y división del dataset:
+    
+    Se exploraron tres duraciones para los clips de audio: 5 segundos, 3 segundos y 1 segundo:
+    \begin{itemize}
+        \item Clips Largos (5 segundos): Capturan un contexto más amplio, lo cual podría ser útil para identificar secuencias de vocalizaciones. Sin embargo, en las pruebas iniciales, se decidió descartar esta duración. La principal justificación es el aumento de la probabilidad de contaminación de la señal. A partir de investigación previa de otros proyectos y casos de uso de clasificación acústica a partir de espectrogramas, hallamos que las duraciones de los clips tendían a ser más bien cortas. Un clip de 5 segundos tiene una mayor probabilidad de contener, además del sonido de una cotorra, otros eventos acústicos no relacionados (el canto de otra ave, una ráfaga de viento fuerte) que actúan como ruido y confunden al modelo durante el entrenamiento. Aunque obtuvimos buenos resultados con los clips de esta duración, esto no iba a aportar con nuestro objetivo de mantener una red liviana que procese datos livianos, en este caso el tamaño del espectrograma con un audio de 5 segundos tenía que ser mayor.
+        \item Clips Medios (3 segundos): Se consideró un buen equilibrio. Es una duración suficiente para capturar la mayoría de las vocalizaciones completas de las cotorras, minimizando el riesgo de contaminación en comparación con los clips de 5 segundos.
+        \item Clips Cortos (1 segundo): Ofrecen una alta resolución temporal y son menos propensos a la contaminación. Son ideales para capturar llamadas cortas y aisladas. Sin embargo, corren el riesgo de recortar vocalizaciones más largas, perdiendo parte de la información contextual.
+    \end{itemize}
+    
+    Luego de realizados los clips, lo dividimos de la siguiente manera:
+    \begin{itemize}
+        \item Conjunto de Entrenamiento (Training Set): Corresponde a la mayor parte de los datos (generalmente 60-70\%). El modelo utiliza exclusivamente este conjunto para aprender a reconocer los patrones que diferencian una clase de otra. Es aquí donde se ajustan los pesos internos de la red neuronal a través del proceso de retropropagación del error.
+        \item Conjunto de Validación (Validation Set): Es un subconjunto más pequeño (15-20\%) que el modelo no utiliza para entrenar directamente. Su propósito es monitorear el rendimiento del modelo durante el entrenamiento, época por época. La información obtenida de este conjunto es fundamental para:
+        \begin{itemize}
+            \item Ajustar Hiperparámetros: Decidir cuál es la mejor arquitectura de red, la tasa de aprendizaje óptima o el regularizador más efectivo.
+            \item Prevenir el Sobreajuste (Overfitting): Mediante técnicas como la "detención temprana" (Early Stopping), donde el entrenamiento se detiene si el rendimiento en el conjunto de validación deja de mejorar, aunque en el de entrenamiento siga haciéndolo.
+        \end{itemize}
+        \item Conjunto de Prueba (Test Set): Este es el conjunto final (15-20\%) y el más importante para la evaluación objetiva. Este conjunto se mantiene completamente aislado durante todo el proceso de entrenamiento y ajuste. Se utiliza una única vez, al final de todo el proceso, para evaluar el modelo final ya entrenado y ajustado. El resultado obtenido en este conjunto es la estimación más realista de cómo se comportará el modelo ante datos nuevos y no vistos en el mundo real.
+    \end{itemize}
+    
+    \item Cantidad de muestras del dataset:
+    \begin{itemize}
+        \item Para los clips de 5 segundos utilizamos 1500 muestras de cotorras y 1051 no cotorras de las que 587 eran otras aves y 464 eran otros sonidos.
+        \item Para los clips de 3 segundos utilizamos 1100 muestras de cotorra, y 1062 de no cotorra de las que 595 eran aves, y 467 otros sonidos.
+        \item Para los clips de 1 segundo utilizamos 1250 muestras de cotorra, y 1246 no cotorra de las que 699 eran otras aves y 547 eran otros sonidos.
+    \end{itemize}
+
+    \item Selección de hiperparámetros:
+    
+    Para que una red neuronal convolucional pueda procesar el audio, este debe ser transformado de una señal unidimensional (amplitud vs tiempo) a una representación bidimensional similar a una imagen. La técnica estándar para esta tarea es el espectrograma de Mel. Este representa la energía de las frecuencias del sonido a lo largo del tiempo, pero utiliza una escala de frecuencia (la escala mel) que imita la percepción humana del sonido, dando más importancia a las bajas frecuencias.
+    
+    La generación de estos espectrogramas está controlada por varios hiperparámetros clave.
+
+
+    \begin{itemize}
+        \item Frecuencia de Muestreo (SR - Sample rate): Se experimentó con varias frecuencias, como 48kHz, 32kHz, 22.05kHz, 16kHz. Según el teorema de Nyquist-Shannon la frecuencia de muestreo debe ser al menos el doble de la frecuencia máxima que se desea capturar. Dado que el rango de interés de las cotorras está por debajo de los 8kHz, un Sr de 16 kHz es teóricamente suficiente. Frecuencias más altas capturan más detalle pero a un costo computacional mayor.
+        \item Tamaño de la Ventana (n\_fft): Define el número de muestras utilizadas para calcular la Transformada Rápida de Fourier (FFT) en cada paso. Este parámetro determina la resolución en frecuencia del espectrograma: un n\_fft más grande produce una mejor resolución de frecuencia pero una peor resolución temporal.
+        \item Longitud de Salto (hop\_length): Es el número de muestras que la ventana de la FFT se desplaza entre cálculos sucesivos. Determina la resolución temporal del espectrograma, es decir, el ancho de cada píxel en el eje de tiempo.
+    \end{itemize}
+
+    Una decisión de diseño clave en nuestra experimentación fue mantener una duración temporal de la ventana de análisis constante, independientemente de la frecuencia de muestreo utilizada. La duración temporal de la ventana se calcula como:
+    
+    \[ T_{ventana} = \frac{n_{fft}}{Sr} \]
+    
+    En todas las configuraciones, la ventana de análisis tiene una duración constante de 32 milisegundos.
+    
+    La elección inicial fue un valor que tomamos para empezar, y se basó en estos puntos:
+    \begin{itemize}
+        \item Consistencia física: Mantiene la base del análisis espectral consistente. Sin importar cómo se muestree la señal, siempre estamos analizando trozos de audio de la misma duración. Esto hace que las características de frecuencia extraídas sean más comparables entre experimentos con diferentes Sr.
+        \item Adecuación al fenómeno acústico: Una ventana de 25-40 ms es una elección común en el procesamiento de voz bioacústica. Es lo suficientemente corta como para que las propiedades de la señal no cambien drásticamente dentro de la ventana, pero lo suficientemente larga como para contener la información de frecuencia necesaria para identificar los formantes de una vocalización.
+        \item Tamaño de la imagen del espectrograma: El tamaño de la imagen de cada clip define la arquitectura de entrada de la CNN.
+        \item Altura de la imagen (n\_mels): La altura del espectrograma está definida directamente por el hiperparámetro n\_mels, que es el número de filtros en el banco de filtros Mel. En nuestro caso, se utilizó un valor por defecto 128, lo que significa que la imagen final tendrá una resolución vertical de 128 píxeles. Cada píxel en la vertical representa la energía en una banda de frecuencia específica de la escala mel.
+        \item Ancho de la imagen (Número de frames temporales): El ancho de la imagen corresponde al número de ventanas de tiempo (frames) que caben en el clip de audio. La fórmula teórica para calcularlo es:
+        \[ N_{frames} = \frac{L_{total}}{hop_{length}} + 1 \]
+        Donde \(L_{total}\) es la longitud total de la muestra en el clip (\(L_{total} = duracion \times Sr\)).
+    \end{itemize}
+    
+    Finalmente, se aplicó una normalización Min-Max a todo el conjunto de datos, escalando los valores de energía en dB del espectrograma al rango [0,1].
+\end{itemize}
+
+\subsubsection{Entrenamiento}
+
+\begin{itemize}
+
+    \item Metodología de entrenamiento:
+    
+    A pesar de las diferencias arquitectónicas, todos los modelos se entrenaron bajo un marco común diseñado para un problema de clasificación binaria.
+    \begin{itemize}
+        \item Función de pérdida: Se utilizó binary\_crossentropy. Esta es la función de pérdida adecuada para problemas de clasificación con dos clases, ya que mide la distancia entre la distribución de probabilidad predicha y la distribución real.
+        \item Capa de salida: Todos los modelos culminan en una capa dense con una única neurona y una función de activación sigmoide. Esta configuración es ideal para la clasificación binaria, que la neurona de salida produce a un valor entre 0 y 1, interpretable como la probabilidad de que la entrada pertenezca a la clase positiva.
+    \end{itemize}
+
+    \item Modelos:
+    
+    El punto de partida para el entrenamiento a partir de los modelos desarrollados en la pasantía anterior, sirvieron como una buena línea base para evaluar el rendimiento y explorar mejoras.
+    
+    \paragraph{Capa densa 20 / HD}
+    
+    \begin{itemize}
+        \item Consta de una secuencia de cuatro capas convolucionales (Conv2D). La primera capa utiliza 32 filtros, mientras que las tres siguientes utilizan 128 filtros. Todas emplean un kernel de (3, 3) y la función de activación ReLU.
+        \item Cada capa convolucional es seguida por una capa MaxPooling2D con una ventana de (2, 2), cuya función es reducir progresivamente la dimensionalidad espacial de los mapas de características, haciendo la representación más robusta a pequeñas traslaciones.
+        \item Finalmente, los mapas de características se aplanan (Flatten) y se conectan a un clasificador compuesto por una capa Dense de 20 neuronas (con activación ReLU) y la capa de salida sigmoide final.
+    \end{itemize}
+    
+    Se exploraron variantes de este modelo, principalmente ajustando hiperparámetros de entrenamiento como el batch\_size (8 vs. 32) y el número de epochs, además de una versión que incorporó Data Augmentation (nombrada "hd + data aug") para mejorar la capacidad de generalización del modelo.
+    
+    \paragraph{Modelo CNN Profundo con Regularización (Capa Densa 16):}
+    Este modelo representa una evolución del anterior, introduciendo mayor profundidad y técnicas de regularización para combatir el sobreajuste.
+    
+    \begin{itemize}
+        \item También utiliza cuatro bloques convolucionales, pero con un número de filtros creciente (32, 64, 128, 256), lo que permite al modelo aprender características cada vez más complejas y abstractas.
+        \item Normalización por Lotes (BatchNormalization): Después de cada capa Conv2D, se añade una capa de BatchNormalization. Esta técnica normaliza las activaciones de la capa anterior, lo que estabiliza y acelera significativamente el proceso de entrenamiento.
+        \item Clasificador con Dropout: El clasificador es más denso, con dos capas Dense de 512 y 128 neuronas. Para prevenir el sobreajuste que una cabeza clasificadora tan grande puede causar, se introdujeron capas de Dropout con tasas de 0.5 y 0.3 respectivamente. Dropout desactiva aleatoriamente un porcentaje de neuronas durante el entrenamiento, forzando a la red a aprender representaciones más robustas.
+    \end{itemize}
+    
+    Sobre la base de los modelos anteriores, introdujimos arquitecturas y técnicas de entrenamiento más avanzadas con el objetivo de mejorar la precisión y la eficiencia del clasificador.
+    
+    \paragraph{CNN de Referencia Optimizada (Ultra HD):}
+    Este modelo no modifica la arquitectura del Modelo ("HD"), sino que se enfoca en optimizar el proceso de entrenamiento. La hipótesis fue que un ajuste más fino de la tasa de aprendizaje podría llevar a un mejor mínimo en la función de pérdida.
+    
+    Se utilizó el optimizador Adam pero con una tasa de aprendizaje (learning\_rate) muy baja y fija de 1e-5. Este enfoque es útil en las etapas finales del entrenamiento para refinar los pesos del modelo con mayor precisión.
+    
+    \paragraph{Clasificador Simple sobre Características Extraídas:}
+    Este enfoque desacopla la extracción de características de la clasificación. Es una alternativa computacionalmente más barata al entrenamiento de una red profunda de extremo a extremo.
+    
+    \begin{itemize}
+        \item Proceso de dos Etapas:
+        \begin{enumerate}
+            \item Extracción de Características: Primero, se utiliza una red pre-entrenada (como la base de MobileNetV2) sin su capa clasificadora para procesar todos los espectrogramas del dataset y convertirlos en vectores de características (embeddings). Este paso se realiza una sola vez.
+            \item Entrenamiento del Clasificador: Luego, se entrena una red neuronal muy simple y rápida sobre estos vectores. La arquitectura utilizada fue una capa Flatten, una capa Dense de 10 neuronas (ReLU) y la capa de salida sigmoide.
+        \end{enumerate}
+    \end{itemize}
+    
+    \paragraph{Aprendizaje por Transferencia con MobileNetV2 (Fine-Tuning):}
+    Este es el enfoque más sofisticado implementado en el proyecto. Utiliza el aprendizaje por transferencia, una técnica que aprovecha el conocimiento de un modelo previamente entrenado en una tarea a gran escala (en este caso, MobileNetV2 entrenado en el dataset ImageNet).
+    
+    Aunque ImageNet contiene imágenes del mundo real y no espectrogramas, las capas iniciales de las CNNs aprenden a detectar características genéricas como bordes, texturas y gradientes, que también son increíblemente útiles para interpretar la estructura de un espectrograma.
+    
+    \begin{itemize}
+        \item Modelo Base: Se cargó MobileNetV2 sin su clasificador superior, adaptando la entrada a las dimensiones de nuestros espectrogramas.
+        \item Clasificador Personalizado: Sobre la base de MobileNetV2, se añadió una capa GlobalAveragePooling2D (una alternativa moderna a Flatten), seguida de un clasificador con Dropout y una capa Dense de 128 neuronas.
+    \end{itemize}
+    
+    \textbf{Estrategia de Entrenamiento en Dos Fases (Fine-Tuning):}
+    \begin{itemize}
+        \item Fase 1 - Congelamiento: Inicialmente, se "congelan" todas las capas de MobileNetV2 para que sus pesos no se actualicen. Se entrena únicamente el clasificador personalizado añadido. Esto permite que el nuevo clasificador aprenda a interpretar las características extraídas por MobileNetV2 sin corromper los pesos pre-entrenados.
+        \item Fase 2 - Ajuste Fino: Posteriormente, se "descongelan" las últimas capas de MobileNetV2 (ej., las últimas 20) y se reanuda el entrenamiento de toda la red, pero con una tasa de aprendizaje mucho más baja (1e-5). Esto permite que el modelo ajuste sutilmente sus extractores de características de alto nivel para especializarse aún más en la tarea específica de clasificar espectrogramas de sonidos de aves.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Análisis de los resultados}
+
+En esta sección se presentan y discuten los resultados obtenidos a partir del 
+entrenamiento y evaluación de los distintos modelos desarrollados. 
+El análisis contempla tanto variaciones en los hiperparámetros de preprocesamiento 
+(por ejemplo, la duración de los clips o la frecuencia de muestreo) como 
+diferencias arquitectónicas y de estrategia de entrenamiento (desde CNNs sencillas 
+hasta enfoques de transferencia con \textit{MobileNetV2}).  
+
+El objetivo no es únicamente comparar métricas de rendimiento de manera aislada, 
+sino comprender cómo cada configuración responde a las particularidades del problema: 
+la complejidad acústica de las vocalizaciones de cotorras, la presencia de ruido 
+ambiental y la necesidad de operar en hardware de recursos limitados.  
+
+Para cada modelo se discuten métricas como \textbf{accuracy}, \textbf{recall} 
+y \textbf{precisión}, así como aspectos de eficiencia computacional y capacidad de 
+generalización. Posteriormente, se profundiza en aquellos modelos que mostraron un 
+mejor balance entre desempeño y viabilidad de implementación en campo. 
+Estos candidatos serán considerados como base para avanzar hacia los siguientes 
+hitos del proyecto, alineados con los criterios de éxito establecidos en el plan 
+(precisión mínima del 85\%, robustez frente al ruido y bajo costo computacional).  
+
+
+\subsection{Resultados experimentales}
+
+En la Tabla \ref{tab:resultados_completos} se presentan los resultados de
+entrenamiento y validación para las distintas arquitecturas y duraciones de clips
+(1, 3 y 5 segundos), bajo la configuración de hiperparámetros que se consideró
+más adecuada para el proyecto: \textit{sampling rate} de 16 kHz, $n\_fft = 512$,
+y \textit{hop length} de 256 (para 1 y 3 segundos) o 128 (para 5 segundos).
+Estos parámetros fueron seleccionados priorizando el balance entre desempeño y
+factibilidad de implementación en nodos embebidos.
+
+\begin{table}[H]
+\centering
+\caption{Resultados completos de entrenamiento y validación para las distintas arquitecturas y duraciones de clips}
+\label{tab:resultados_completos}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Duración} & \textbf{Red} & \textbf{Tamaño} & \textbf{SR (Hz)} & \textbf{Hop} & \textbf{n\_fft} & \textbf{Acc.} & \textbf{Val. Acc.} & \textbf{Loss} & \textbf{Val. Loss} \\
+\hline
+1s & Capa densa 16 & 63x128 & 16000 & 256 & 512 & 0.9637 & 0.9316 & 0.0881 & 0.1693 \\
+1s & Capa densa 20 & 63x128 & 16000 & 256 & 512 & 0.9157 & 0.9207 & 0.2086 & 0.2194 \\
+1s & hd            & 63x128 & 16000 & 256 & 512 & 0.8686 & 0.8795 & 0.3078 & 0.2816 \\
+1s & hd + data aug & 63x128 & 16000 & 256 & 512 & 0.8770 & 0.8979 & 0.3080 & 0.2808 \\
+1s & ultra-hd      & 63x128 & 16000 & 256 & 512 & 0.8308 & 0.8512 & 0.3879 & 0.3607 \\
+\hline
+3s & Capa densa 16 & 188x128 & 16000 & 256 & 512 & 0.9775 & 0.8598 & 0.0562 & 0.4628 \\
+3s & Capa densa 20 & 188x128 & 16000 & 256 & 512 & 0.9392 & 0.9260 & 0.1717 & 0.1936 \\
+3s & hd            & 188x128 & 16000 & 256 & 512 & 0.9273 & 0.9060 & 0.1829 & 0.2763 \\
+3s & hd + data aug & 188x128 & 16000 & 256 & 512 & 0.9280 & 0.9276 & 0.1905 & 0.2087 \\
+3s & ultra-hd      & 188x128 & 16000 & 256 & 512 & 0.8215 & 0.8428 & 0.3971 & 0.3877 \\
+\hline
+5s & Capa densa 16 & 110x224 & 16000 & 128 & 512 & 0.9272 & 0.4843 & 0.1861 & 1.2119 \\
+5s & Capa densa 20 & 110x224 & 16000 & 128 & 512 & 0.9445 & 0.9334 & 0.1650 & 0.1853 \\
+5s & hd            & 110x224 & 16000 & 128 & 512 & 0.9311 & 0.9151 & 0.1863 & 0.2279 \\
+5s & hd + data aug & 110x224 & 16000 & 128 & 512 & 0.9160 & 0.9060 & 0.2326 & 0.2510 \\
+5s & ultra-hd      & 110x224 & 16000 & 128 & 512 & 0.8269 & 0.8211 & 0.4092 & 0.4119 \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+
+\subsection{Discusión de los resultados comparativos}
+
+El análisis de la Tabla \ref{tab:resultados_completos} permite observar lo siguiente:
+
+\begin{itemize}
+    \item \textbf{Duración de 1 segundo}: el modelo \textit{Capa densa 16} se destacó
+    por un buen balance entre \textit{accuracy} (0.9637) y validación (0.9316), con
+    pérdidas bajas. En cambio, arquitecturas más complejas como \textit{ultra-hd}
+    tuvieron un desempeño inferior (val accuracy 0.8512).
+    
+    \item \textbf{Duración de 3 segundos}: el modelo \textit{hd + data augmentation}
+    logró una validación de 0.9276, superando a las variantes sin data augmentation.
+    Sin embargo, \textit{Capa densa 16} mostró un gap pronunciado entre entrenamiento
+    (0.9775) y validación (0.8598), lo que sugiere sobreajuste.
+    
+    \item \textbf{Duración de 5 segundos}: los resultados fueron más heterogéneos.
+    \textit{Capa densa 20} alcanzó un val accuracy de 0.9334 con pérdidas moderadas,
+    mostrando que en este caso fue más estable que \textit{Capa densa 16}, cuyo val
+    loss se disparó a 1.2119. El resto de modelos mantuvo rendimientos aceptables,
+    pero sin superar la robustez de \textit{Capa densa 20}.
+\end{itemize}
+
+Cabe aclarar que, además de estos experimentos, se probaron también variaciones
+de hiperparámetros, como el uso de \textit{sampling rates} más altos (48 kHz, 32 kHz,
+22.05 kHz). Aunque estas configuraciones permitieron capturar mayor detalle
+espectral, su costo computacional las hace poco adecuadas para la implementación
+en dispositivos embebidos. Por ello, en este informe se presenta y discute
+principalmente el caso de 16 kHz, que ofrece el mejor balance entre precisión y
+factibilidad de despliegue en nodos de campo.
+
+
+
+
+\subsubsection{Métricas de evaluación adicionales}
+
+Además del \textit{accuracy}, para los modelos seleccionados como más prometedores 
+(Capa densa 16, Capa densa 20 y hd + data aug, en clips de 1 y 3 segundos), 
+se calcularon métricas adicionales basadas en la \textbf{matriz de confusión}:
+
+\begin{itemize}
+    \item \textbf{Precisión (Precision)}: mide qué proporción de las predicciones 
+    positivas realizadas por el modelo son correctas. Un valor alto implica 
+    que cuando el sistema predice ``cotorra'', usualmente acierta.
+    \item \textbf{Recall (Sensibilidad)}: mide la capacidad del modelo de detectar 
+    todos los casos positivos reales. Un recall alto significa que casi todas 
+    las vocalizaciones de cotorras presentes fueron identificadas.
+    \item \textbf{Medida F1}: es la media armónica entre precisión y recall. 
+    Resume el equilibrio entre ambas métricas, siendo especialmente útil 
+    en contextos donde el costo de los falsos negativos y falsos positivos 
+    es relevante.
+\end{itemize}
+
+Estas métricas permiten complementar la visión proporcionada por el accuracy, 
+en particular porque ayudan a entender el comportamiento del modelo frente a 
+falsos positivos (ruidos o aves confundidas con cotorras) y falsos negativos 
+(cotorra no detectada).
+
+
+\begin{table}[H]
+\centering
+\caption{Resultados de métricas para modelos en clips de 1 segundo}
+\label{tab:metricas_1s}
+\resizebox{0.9\textwidth}{!}{%
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{Modelo} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+\hline
+Capa densa 16   & 0.9501 & 0.9434 & 0.9744 & 0.9586 \\
+Capa densa 20   & 0.8491 & 0.8400 & 0.9214 & 0.8788 \\
+hd + data aug   & 0.8599 & 0.8393 & 0.9452 & 0.8891 \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{16_1s.png}
+    \caption{Evolución de la \textit{accuracy} durante el entrenamiento para capa densa 16 de 1 segundo.}
+    \label{fig:accuracy_1s}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{m_16_1s.png}
+    \caption{Matriz de confusión para capa densa 16 de 1 segundo.}
+    \label{fig:confusion_1s}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{20_1s.png}
+    \caption{Evolución de la \textit{accuracy} durante el entrenamiento para capa densa 20 de 1 segundo.}
+    \label{fig:accuracy_1s}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{m_20_1s.png}
+    \caption{Matriz de confusión para capa densa 20 de 1 segundo.}
+    \label{fig:confusion_1s}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{hdaug_1s.png}
+    \caption{Evolución de la \textit{accuracy} durante el entrenamiento para hd+aug de 1 segundo.}
+    \label{fig:accuracy_1s}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{m_hdaug_1s.png}
+    \caption{Matriz de confusión para hd+aug de 1 segundo.}
+    \label{fig:confusion_1s}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Resultados de métricas para modelos en clips de 3 segundos}
+\label{tab:metricas_3s}
+\resizebox{0.9\textwidth}{!}{%
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{Modelo} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+\hline
+Capa densa 16   & 0.9615 & 0.9552 & 0.9697 & 0.9624 \\
+Capa densa 20   & 0.9199 & 0.8798 & 0.9758 & 0.9253 \\
+hd + data aug   & 0.8998 & 0.9889 & 0.8121 & 0.8918 \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{16_3s.png}
+    \caption{Evolución de la \textit{accuracy} durante el entrenamiento para capa densa 16 de 3 segundo.}
+    \label{fig:accuracy_3s}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{m_16_3s.png}
+    \caption{Matriz de confusión para capa densa 16 de 3 segundo.}
+    \label{fig:confusion_3s}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{20_3sec.png}
+    \caption{Evolución de la \textit{accuracy} durante el entrenamiento para capa densa 20 de 3 segundo.}
+    \label{fig:accuracy_1s}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{m_20c_3s.png}
+    \caption{Matriz de confusión para capa densa 20 de 3 segundo.}
+    \label{fig:confusion_1s}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{hdaug_3s.png}
+    \caption{Evolución de la \textit{accuracy} durante el entrenamiento para hd+aug de 3 segundo.}
+    \label{fig:accuracy_1s}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{m_hdaug_3s.png}
+    \caption{Matriz de confusión para hd+aug de 3 segundo.}
+    \label{fig:confusion_1s}
+\end{figure}
+
+
+\subsubsection{Análisis de métricas adicionales}
+
+\paragraph{Clips de 1 segundo.}
+\begin{itemize}
+    \item \textbf{Capa densa 16}: mostró un desempeño sobresaliente, con un
+    \textit{recall} de 0.97 y un F1 de 0.96. Esto indica que el modelo logra detectar
+    casi todas las vocalizaciones de cotorras, manteniendo un buen nivel de
+    precisión (0.94). La matriz de confusión refleja un bajo número de falsos
+    negativos, lo cual es clave para el objetivo del proyecto.
+    \item \textbf{Capa densa 20}: obtuvo un \textit{accuracy} general de 0.85, con un
+    \textit{recall} alto (0.92) pero menor precisión (0.84). Este comportamiento sugiere
+    que el modelo tiende a clasificar como positivas más muestras de lo que debería,
+    aumentando los falsos positivos en comparación con la red de 16.
+    \item \textbf{hd + data augmentation}: alcanzó un rendimiento intermedio, con
+    \textit{accuracy} de 0.86, \textit{recall} de 0.95 y precisión de 0.84. Es decir, el
+    modelo prioriza la sensibilidad (evita perder cotorras), pero a costa de un
+    mayor número de falsos positivos respecto a \textit{Capa densa 16}.
+\end{itemize}
+
+\paragraph{Clips de 3 segundos.}
+\begin{itemize}
+    \item \textbf{Capa densa 16}: mantuvo un muy buen rendimiento, con precisión y
+    recall equilibrados (0.96 cada uno) y F1 de 0.96. Esto confirma la solidez del
+    modelo en esta configuración, aunque con una leve tendencia al sobreajuste
+    detectada en el análisis anterior.
+    \item \textbf{Capa densa 20}: presentó un \textit{recall} de 0.98, lo que lo convierte en
+    el modelo más sensible en 3 segundos. Sin embargo, su precisión cayó a 0.88,
+    indicando que clasifica con mayor frecuencia sonidos no pertenecientes como
+    cotorras. Su F1 de 0.93 refleja un compromiso entre ambas métricas, pero por
+    debajo del obtenido con la red de 16.
+    \item \textbf{hd + data augmentation}: se comportó de manera particular: alcanzó
+    la mayor precisión (0.99) en la clase positiva, pero con un \textit{recall} bajo (0.81).
+    Esto implica que casi nunca predice falsos positivos, pero deja escapar un número
+    significativo de vocalizaciones reales de cotorras. Su F1 de 0.89 evidencia este
+    desbalance.
+\end{itemize}
+
+\paragraph{Síntesis comparativa.}
+Los resultados muestran que:
+\begin{itemize}
+    \item \textit{Capa densa 16} es el modelo más consistente, con métricas equilibradas
+    tanto en 1 como en 3 segundos.
+    \item \textit{Capa densa 20} se destaca por su alta sensibilidad, pero con mayor
+    propensión a falsos positivos.
+    \item \textit{hd + data augmentation} mejora la robustez frente al ruido y logra
+    máxima precisión en 3 segundos, pero pierde recall, lo que puede limitar su
+    aplicabilidad en entornos de campo donde no se deben omitir detecciones.
+\end{itemize}
+
+
+\newpage
+
+\subsubsection{Selección de modelos e hiperparámetros}
+
+A partir de los resultados obtenidos, tanto en métricas de exactitud como en
+precisión, recall y medida F1, se decidió continuar trabajando con los modelos
+\textit{Capa densa 16}, \textit{Capa densa 20} y \textit{hd + data augmentation}
+en configuraciones de 1 y 3 segundos. Estos modelos ofrecen un balance adecuado
+entre desempeño y complejidad computacional, logrando altos valores de
+validación y robustez frente a ruidos comunes en los entornos de campo.
+
+Es importante remarcar que, si bien se exploraron otros hiperparámetros (como
+el aumento del \textit{sampling rate} de 16 kHz a 48 kHz, entre otras
+variaciones), para el presente informe se optó por mantener la configuración de
+16 kHz, $n\_fft=512$ y \textit{hop length} de 256 (para 1 y 3 segundos). La
+decisión se fundamenta en que esta parametrización asegura un consumo de
+recursos compatible con el despliegue en nodos embebidos, manteniendo al mismo
+tiempo una precisión suficiente para cumplir con los objetivos del proyecto.
+
+En conclusión, estos modelos y configuraciones se mantendrán como base de
+trabajo hasta que surjan nuevas restricciones propias de la red de sensores,
+las cuales podrían requerir ajustes adicionales en la arquitectura o en el
+preprocesamiento de los datos. Por el momento, constituyen la opción más viable
+para avanzar hacia las siguientes etapas del desarrollo.
+
+\section{Arquitectura del Firmware de los Nodos}
+
+\subsection{Introducción}
+
+Aquí se describe la arquitectura del firmware que se ejecuta sobre los nodos sensores de la red de sensores acústicos.
+
+El firmware del nodo es el responsable de adquirir audio del entorno de forma continua, procesarlo localmente para determinar si contiene vocalizaciones de cotorras y, en caso afirmativo, transmitir una alerta a la red mediante comunicación LoRaWAN.
+
+La captura de audio se realiza en clips de 1 segundo de duración. Cada clip pasa por un pipeline de procesamiento de múltiples etapas, donde cada etapa puede descartar el clip si determina que no contiene información de interés. La última etapa del pipeline es un modelo de clasificación embebido que determina si el clip contiene vocalizaciones de cotorras. Si el resultado final es positivo, se genera una alerta con la metadata asociada y se transmite por LoRaWAN. Todo el procesamiento de datos se realiza dentro del nodo sensor; no se transmiten datos de audio crudos por la red.
+
+\subsection{Interfaces de Hardware}
+
+% [Placeholder: diagrama de componentes de hardware y sus conexiones con el microcontrolador]
+
+La Tabla~\ref{tab:hardware_interfaces} describe los componentes de hardware relevantes para el firmware y su interacción con el microcontrolador.
+
+\begin{table}[htbp]
+\centering
+\caption{Interfaces de hardware del nodo sensor.}
+\label{tab:hardware_interfaces}
+\begin{tabular}{p{3.25cm}|p{3.75cm}|p{1.75cm}|p{3.75cm}}
+\textbf{Componente} & \textbf{Descripción} & \textbf{Interfaz} & \textbf{Notas} \\
+\hline
+Microcontrolador (ESP32) & Ejecuta el firmware del nodo. Contiene los periféricos necesarios para interactuar con el resto de los componentes de hardware. & --- & --- \\
+\hline
+Micrófono & Micrófono digital utilizado para capturar audio del entorno. & PDM & El firmware adquiere muestras de audio a través del periférico I2S del microcontrolador configurado en modo PDM RX. \\
+\hline
+Radio LoRa & Módulo de comunicación LoRa. Se utiliza para transmitir alertas de detección a un gateway LoRaWAN. & SPI & El firmware interactúa con la radio a través del bus SPI del microcontrolador. \\
+\hline
+Interfaz JTAG & Permite cargar el firmware al microcontrolador y realizar depuración. & JTAG & Utilizada durante el desarrollo. No es relevante para la operación del firmware en tiempo de ejecución. \\
+\hline
+Consola serial & Permite visualizar logs del firmware en una PC durante la ejecución. Se utiliza para desarrollo y depuración. & UART & El firmware envía logs por UART a través de un conversor USB-serial. No tiene impacto funcional en la operación del nodo. \\
+\end{tabular}
+\end{table}
+
+\subsection{Restricciones de Tiempo Real}
+
+El firmware opera bajo restricciones de tiempo real que aseguran la responsividad del sistema completo. Una vez que una cotorra es detectada, la alerta debe llegar al mecanismo de disuasión con la menor latencia posible para que la disuasión sea efectiva.
+
+\subsubsection{Restricción end-to-end}
+
+El tiempo total desde que se termina de grabar un clip de audio hasta que se completa la transmisión de la alerta correspondiente (en caso de detección positiva) debe ser menor o igual a 5 segundos. Este presupuesto de tiempo contempla el procesamiento del clip y la transmisión LoRaWAN, y tiene como objetivo mantener una latencia total del sistema suficientemente baja para activar el mecanismo de disuasión mientras las aves aún se encuentran en la zona de detección.
+
+\subsubsection{Restricción de procesamiento}
+
+El tiempo de procesamiento de un clip de audio, desde que queda completamente grabado hasta que se obtiene el resultado final de clasificación (positivo o negativo), debe ser menor a 1 segundo. Dado que los clips tienen una duración de 1 segundo, cumplir con esta restricción asegura que el pipeline de procesamiento no se sature, es decir, que los datos no se produzcan más rápido de lo que se procesan.
+
+\subsubsection{Restricción de adquisición}
+
+El firmware debe sostener la adquisición continua de audio con los siguientes parámetros sin pérdida de muestras:
+
+\begin{itemize}
+    \item Frecuencia de muestreo: \SI{16}{kHz}
+    \item Profundidad de muestra: \SI{16}{bits}
+\end{itemize}
+
+Esto resulta en un flujo de datos de \SI{16}{kB} por segundo y clips de audio de \SI{32}{kB} cada uno.
+
+\subsection{Tecnologías Utilizadas}
+
+\subsubsection{Lenguajes de programación}
+
+Se utilizan C++23 y C17 como lenguajes de programación para el desarrollo del firmware. C++23 se utiliza para el código de aplicación, aprovechando las facilidades del lenguaje para abstracciones de mayor nivel.
+
+\subsubsection{Sistema operativo de tiempo real}
+
+Se utiliza FreeRTOS como sistema operativo de tiempo real. FreeRTOS proporciona las primitivas fundamentales sobre las cuales se construye la arquitectura del firmware: threads (tasks), colas (queues), semáforos y otros mecanismos de sincronización. La arquitectura orientada a eventos y el paradigma de active objects que se describen en este documento se implementan sobre estas primitivas.
+
+\subsubsection{Framework de desarrollo}
+
+Se utiliza ESP-IDF como framework de desarrollo proporcionado por Espressif para el ESP32. ESP-IDF incluye FreeRTOS, drivers de periféricos y utilidades del sistema que el firmware utiliza como base.
+
+\subsection{Descripción General de la Arquitectura}
+
+\subsubsection{Arquitectura orientada a eventos con Active Objects}
+
+El firmware utiliza una arquitectura orientada a eventos basada en el paradigma de active objects para gestionar la concurrencia y la interacción entre los distintos componentes del sistema.
+
+Un active object es una entidad que posee su propio thread de ejecución y una cola de eventos. Cada active object procesa eventos de su cola de forma secuencial dentro de su thread, lo que elimina la necesidad de mecanismos de exclusión mutua entre componentes para el acceso a datos compartidos por los mismos. La comunicación entre active objects se realiza exclusivamente mediante la emisión de eventos.
+
+Este enfoque presenta varias ventajas para el firmware del nodo:
+
+\begin{itemize}
+    \item \textbf{Gestión de concurrencia uniforme.} Todos los componentes de alto nivel del sistema se comunican de la misma manera: a través de eventos. Esto simplifica el modelo de concurrencia y reduce la probabilidad de errores como condiciones de carrera y deadlocks.
+    \item \textbf{Eficiencia de ejecución.} Cada active object permanece bloqueado (dormido) cuando no tiene eventos pendientes en su cola. El thread solamente se ejecuta cuando hay trabajo por hacer. Esto reduce el tiempo de ejecución total del firmware y sienta las bases para optimizaciones futuras de consumo energético, donde el microcontrolador puede entrar en modos de bajo consumo cuando todos los threads estén dormidos.
+    \item \textbf{Desacople entre componentes.} Los componentes del sistema no se invocan entre sí directamente. Un servicio nunca depende de otro servicio, y toda la interacción se realiza emitiendo y consumiendo eventos. Esto mejora la mantenibilidad y extensibilidad del firmware, ya que se pueden agregar, modificar o reemplazar componentes sin afectar al resto.
+\end{itemize}
+
+\subsubsection{Niveles de componentes}
+
+Los componentes del firmware se organizan en tres principales grupos:
+
+\begin{itemize}
+    \item \textbf{App.} Es el orquestador de alto nivel del sistema. Controla el estado general del nodo y coordina los servicios. Es un active object.
+    \item \textbf{Servicios.} Cada servicio encapsula una funcionalidad del sistema (grabación, procesamiento, comunicación). Cada servicio es un active object con su propio thread y cola de eventos. Los servicios están completamente desacoplados entre sí.
+    \item \textbf{Drivers.} Encapsulan el código que es dependiente del hardware. Proporcionan una interfaz abstracta al resto del firmware, aislando los detalles del hardware y de los drivers del fabricante (ESP-IDF). Los drivers no son active objects; operan a un nivel más bajo y son utilizados directamente por los servicios que los necesitan. La separación en drivers mejora la portabilidad del firmware: si se cambia de microcontrolador, el código a reescribir se limita a los drivers, sin afectar la lógica de los servicios ni de la aplicación.
+\end{itemize}
+
+\subsubsection{Bus de eventos}
+
+La comunicación entre active objects se centraliza a través de un bus de eventos. Los servicios y la app se suscriben al bus para recibir los eventos que les interesan y publican eventos cuando tienen información para compartir. El bus de eventos es el mecanismo que permite el desacople entre servicios: un servicio que publica un evento no sabe ni necesita saber qué servicios lo consumen.
+
+\subsubsection{Estrategia de memoria}
+
+Como principio general de diseño, el firmware evita el uso de memoria dinámica siempre que sea posible. La asignación dinámica de memoria introduce riesgos de fragmentación del heap e indeterminismo en los tiempos de asignación, lo cual es indeseable en un sistema embebido de tiempo real. Se priorizan las asignaciones estáticas y en stack.
+
+No obstante, se acepta el uso de memoria dinámica cuando es requerido internamente por los drivers del fabricante (ESP-IDF) u otras bibliotecas de terceros, ya que esto está fuera de nuestro control.
+
+Para los datos de audio, que constituyen el tipo de dato de mayor tamaño que maneja el firmware (32 KB por clip), se utiliza un pool de buffers estático. Este pool pre-asigna un número fijo de buffers en tiempo de compilación y gestiona su uso mediante un mecanismo de transferencia de ownership: un productor adquiere un buffer del pool, lo llena con datos, y transfiere la propiedad al siguiente consumidor a través de un evento que contiene un identificador liviano del buffer (no una copia de los datos). El consumidor trabaja con el buffer y, al finalizar, lo libera de vuelta al pool. Este diseño permite el paso eficiente de datos de audio entre servicios sin copias innecesarias de grandes bloques de memoria y sin asignación dinámica.
+
+\subsubsection{Flujo de datos}
+
+% [Placeholder: diagrama de flujo de datos end-to-end]
+
+El flujo de datos principal del firmware sigue un camino lineal:
+
+\begin{enumerate}
+    \item El \textbf{Microphone Driver} adquiere muestras de audio del micrófono PDM a través del periférico I2S, y entrega fragmentos de audio al servicio de grabación mediante callbacks.
+    \item El \textbf{Recording Service} ensambla los fragmentos en clips de 1 segundo. Al completar un clip, realiza un filtrado inicial por energía de la señal para descartar clips que claramente no contienen vocalizaciones. Si el clip supera el filtro, emite un evento al bus indicando que hay un nuevo clip disponible para procesamiento.
+    \item El \textbf{Audio Processing Service} recibe el clip y ejecuta el pipeline de procesamiento multi-etapa. Cada etapa puede descartar el clip si determina que no es de interés. La etapa final es el modelo de clasificación embebido. Si el resultado es positivo, emite un evento de alerta con la metadata correspondiente.
+    \item El \textbf{Comms Service} recibe el evento de alerta y se encarga de transmitir la información por LoRaWAN a través del LoRa Driver.
+\end{enumerate}
+
+En cada transición entre servicios, el clip de audio se pasa por referencia (mediante el identificador de buffer del pool), evitando copias de los 32 KB.
+
+\subsubsection{Prioridades de threads}
+
+El esquema de prioridades de threads refleja la criticidad temporal de cada componente. El thread del Microphone Driver (que realiza polling periódico al driver I2S de ESP-IDF para extraer muestras del buffer DMA) opera con la prioridad más alta, ya que perder muestras de audio por no leer a tiempo resulta en datos irrecuperables. Los threads de los servicios operan con prioridades menores, adecuadas a sus restricciones temporales. El diseño de prioridades busca asegurar que el polling del micrófono nunca sea interrumpido de manera prolongada por el procesamiento u otras tareas del sistema.
+
+\subsection{Componentes del Sistema}
+
+\subsubsection{App}
+
+La App es el orquestador de alto nivel del firmware. Se implementa como un active object con su propio thread y cola de eventos. Su responsabilidad principal es gestionar el estado global del nodo y coordinar el comportamiento de los servicios.
+
+La App se modela como una máquina de estados que controla el ciclo de vida del sistema: inicialización de los componentes, transición a operación normal, y manejo de condiciones excepcionales. Durante la operación normal, la App monitorea los eventos del sistema y toma decisiones de alto nivel.
+
+\subsubsection{Recording Service}
+
+El Recording Service es responsable de la captura continua de audio del entorno. Es un active object que gestiona el proceso de grabación de clips de audio de 1 segundo.
+
+Este servicio interactúa directamente con el Microphone Driver, registrando un callback para recibir fragmentos de audio a medida que el driver los adquiere. El Recording Service ensambla estos fragmentos en un buffer del Audio Buffer Pool hasta completar un clip de 1 segundo.
+
+Una vez que un clip está completo, el servicio aplica un filtro de energía por software sobre la señal. Este filtro constituye la primera etapa de descarte: si la energía de la señal no supera un umbral configurable, el clip se descarta sin pasar al pipeline de procesamiento, lo cual reduce la carga de procesamiento cuando no hay actividad sonora relevante en el entorno. Si bien actualmente el filtro de energía se implementa por software, la arquitectura del driver y del servicio contempla la posibilidad de una implementación futura por hardware, en la cual el trigger de captura podría ser generado por un detector de umbral externo.
+
+Si el clip supera el filtro de energía, el Recording Service transfiere la propiedad del buffer al bus de eventos, publicando un evento que indica que hay un nuevo clip disponible para procesamiento.
+
+\subsubsection{Audio Processing Service}
+
+El Audio Processing Service es responsable de procesar los clips de audio que pasan el filtro de energía inicial y determinar si contienen vocalizaciones de cotorras. Es un active object que recibe clips de audio a través del bus de eventos.
+
+El procesamiento se organiza como un pipeline de múltiples etapas secuenciales. Cada etapa del pipeline evalúa el clip y produce un resultado positivo o negativo. Si el resultado es negativo, el clip se descarta y el buffer se libera de vuelta al pool, sin pasar a las etapas siguientes. Si es positivo, el clip avanza a la siguiente etapa. Este diseño permite que las etapas más simples y computacionalmente baratas filtren la mayoría de los clips antes de llegar a las etapas más costosas.
+
+La última etapa del pipeline es el modelo de clasificación embebido, que produce el resultado final de detección. El pipeline se diseña con componentes genéricos e intercambiables, lo que facilita agregar, quitar o reordenar etapas a medida que el sistema evoluciona.
+
+Dado que el pipeline es secuencial y opera sobre un único clip a la vez, se reutiliza el mismo buffer de audio a lo largo de todas las etapas, sin necesidad de copias intermedias.
+
+Si el resultado final del pipeline es positivo, el Audio Processing Service recopila la metadata asociada al evento de detección y publica un evento de alerta en el bus de eventos.
+
+\subsubsection{Comms Service}
+
+El Comms Service es responsable de la comunicación del nodo con el exterior. Es un active object que recibe eventos de alerta a través del bus de eventos y se encarga de transmitirlos.
+
+La interfaz del Comms Service es genérica: desde el punto de vista de los demás componentes del sistema, el servicio acepta datos para transmitir sin exponer detalles del protocolo o tecnología de comunicación subyacente. Internamente, el Comms Service gestiona la comunicación LoRaWAN, incluyendo el proceso de join a la red, el envío de paquetes y el manejo de la sesión. Para esto se apoya en el LoRa Driver.
+
+Este diseño permite que, si en un futuro se cambiara la tecnología de comunicación (por ejemplo, de LoRaWAN a Wi-Fi o a otro protocolo), solamente sería necesario modificar la implementación interna del Comms Service y su driver asociado, sin afectar al resto del sistema.
+
+\subsubsection{Audio Buffer Pool}
+
+El Audio Buffer Pool es un módulo de infraestructura compartida que gestiona un conjunto fijo de buffers de audio asignados estáticamente. No es un active object ni un servicio; es una utilidad a la que los servicios acceden para obtener y liberar buffers de audio.
+
+El pool pre-asigna un número reducido de buffers de 32 KB (típicamente 2, para permitir grabación concurrente con procesamiento). Proporciona operaciones de adquisición y liberación de buffers, protegidas internamente con mecanismos de sincronización para garantizar su uso seguro desde múltiples threads.
+
+La transferencia de ownership de buffers entre servicios se implementa mediante un handle liviano (un identificador del buffer) que viaja dentro de los eventos. Esto permite que los eventos permanezcan pequeños y de tamaño fijo, independientemente del tamaño de los datos de audio, evitando copias innecesarias de grandes bloques de memoria a través de las colas de eventos.
+
+\subsubsection{Microphone Driver}
+
+El Microphone Driver encapsula la interacción con el micrófono y el periférico I2S del ESP32 en modo PDM RX. Proporciona una interfaz abstracta que entrega datos de audio en formato PCM (independientemente de la interfaz física del micrófono), permitiendo que en un futuro se pueda reemplazar el micrófono por otro con una interfaz distinta (por ejemplo, I2S estándar) sin afectar a los servicios de nivel superior.
+
+El driver opera mediante callbacks: cuando tiene un fragmento de muestras disponible, invoca un callback registrado por el Recording Service. Esto permite una interfaz no bloqueante de cara al servicio.
+
+Internamente, dado que el driver I2S de ESP-IDF es bloqueante, el Microphone Driver ejecuta un thread de alta prioridad que realiza polling periódico al driver de ESP-IDF para extraer las muestras del buffer DMA. El período de polling se ajusta a los parámetros del driver de ESP-IDF para evitar la pérdida de muestras sin monopolizar el procesador. A medida que se obtienen muestras, se van acumulando y se invoca el callback para entregar fragmentos de datos al servicio de grabación.
+
+\subsubsection{LoRa Driver}
+
+El LoRa Driver encapsula la interacción con el módulo de radio LoRa a través del bus SPI, así como toda la gestión del protocolo LoRaWAN. Internamente, el driver integra una biblioteca de LoRaWAN que se encarga tanto de la comunicación de bajo nivel con la radio (configuración, transmisión, recepción) como de la lógica del protocolo LoRaWAN (join, gestión de sesión, formación de paquetes, etc.).
+
+El LoRa Driver proporciona una interfaz al Comms Service que abstrae estos detalles, exponiendo operaciones de alto nivel como conectarse a la red y transmitir datos.
+
+
+\section{Anexo}
+
+
+
+
+\end{document}
